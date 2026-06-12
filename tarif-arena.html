@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TARIF-ARENA · Tarifverträge lernen, aber durchgedreht</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700;900&display=swap');
+
+:root{
+  --rot:#C8102E; --rot-dunkel:#8E0B20; --blau:#1F4E79; --blau-hell:#E8EFF6;
+  --rot-hell:#FBEAEC; --papier:#FFFFFF; --grund:#F2F0EB; --tinte:#1A1A1A;
+  --grau:#6B6B6B; --gruen:#1E7B45; --gruen-hell:#E6F3EB; --gelb:#F5C518; --lila:#6B2D8C;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--grund);color:var(--tinte);line-height:1.6;overflow-x:hidden}
+.display{font-family:'Archivo Black','Inter',sans-serif;text-transform:uppercase}
+
+/* ====== SHAKE & FX ====== */
+@keyframes shake{0%,100%{transform:translate(0)}20%{transform:translate(-8px,4px)}40%{transform:translate(8px,-4px)}60%{transform:translate(-6px,-3px)}80%{transform:translate(6px,3px)}}
+body.shake{animation:shake .4s}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+@keyframes floatUp{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-90px);opacity:0}}
+@keyframes wackel{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:.25}}
+.xp-float{position:fixed;font-family:'Archivo Black';color:var(--gruen);font-size:1.3rem;pointer-events:none;z-index:999;animation:floatUp 1s forwards;text-shadow:2px 2px 0 #fff}
+.konfetti{position:fixed;top:-12px;width:10px;height:14px;z-index:998;pointer-events:none}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* ====== HUD ====== */
+#hud{position:sticky;top:0;z-index:200;background:var(--tinte);color:#fff;display:flex;align-items:center;gap:14px;padding:8px 16px;flex-wrap:wrap}
+#hud .lvl{font-family:'Archivo Black';background:var(--gelb);color:var(--tinte);padding:3px 12px;border-radius:4px;font-size:.85rem;white-space:nowrap}
+#hud .xpbar{flex:1;min-width:120px;height:14px;background:#333;border-radius:7px;overflow:hidden;border:1px solid #555}
+#hud .xpfill{height:100%;width:0%;background:linear-gradient(90deg,var(--rot),var(--gelb));transition:width .4s;border-radius:7px}
+#hud .xptxt{font-size:.72rem;font-weight:700;letter-spacing:.5px;white-space:nowrap}
+#hud .badges{font-size:1rem;letter-spacing:2px}
+
+nav{position:sticky;top:46px;z-index:150;background:#2a2a2a;display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch}
+nav a{color:#fff;text-decoration:none;padding:11px 16px;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;white-space:nowrap;border-bottom:3px solid transparent}
+nav a:hover{border-bottom-color:var(--gelb);background:#3a3a3a}
+
+/* ====== MARQUEE ====== */
+.streikband{background:var(--rot);color:#fff;overflow:hidden;white-space:nowrap;padding:6px 0;border-top:3px solid var(--tinte);border-bottom:3px solid var(--tinte)}
+.streikband span{display:inline-block;font-family:'Archivo Black';font-size:.8rem;letter-spacing:2px;animation:lauf 22s linear infinite;padding-left:100%}
+@keyframes lauf{to{transform:translateX(-100%)}}
+
+/* ====== HERO ====== */
+header{background:var(--rot);color:#fff;padding:52px 24px 60px;text-align:center;position:relative;overflow:hidden}
+header::before{content:"✊ ✊ ✊ ✊ ✊ ✊ ✊ ✊";position:absolute;font-size:5rem;opacity:.08;top:10px;left:-20px;letter-spacing:30px;white-space:nowrap}
+header::after{content:"";position:absolute;inset:auto 0 0 0;height:14px;background:repeating-linear-gradient(-45deg,var(--tinte) 0 14px,var(--gelb) 14px 28px)}
+.placard{display:inline-block;background:#fff;color:var(--tinte);padding:28px 36px;box-shadow:8px 8px 0 rgba(0,0,0,.3);max-width:700px;animation:wackel 4s ease-in-out infinite}
+.placard h1{font-family:'Archivo Black';font-size:clamp(2rem,7vw,3.6rem);line-height:1.02;color:var(--rot);text-transform:uppercase}
+.placard h1 span{color:var(--tinte)}
+.placard p{margin-top:12px;font-weight:700;color:var(--grau)}
+.hero-sub{margin-top:26px;font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:2px;animation:blink 1.6s step-end infinite}
+
+main{max-width:980px;margin:0 auto;padding:0 20px 90px}
+section{margin-top:70px;scroll-margin-top:110px}
+.eyebrow{display:inline-block;background:var(--tinte);color:#fff;padding:4px 12px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px}
+h2{font-family:'Archivo Black';font-size:clamp(1.5rem,4vw,2.2rem);margin-bottom:6px;text-transform:uppercase}
+.intro{color:var(--grau);max-width:680px;margin-bottom:26px}
+
+button{font-family:'Inter';font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.8px;padding:11px 22px;border:2px solid var(--tinte);background:var(--papier);cursor:pointer;border-radius:4px;transition:.12s}
+button:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--tinte)}
+button.primaer{background:var(--rot);color:#fff;border-color:var(--rot-dunkel)}
+button.gruenb{background:var(--gruen);color:#fff;border-color:#0F5230}
+button:disabled{opacity:.35;cursor:default}
+
+/* ====== FLASHCARDS ====== */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.flash{background:var(--papier);border:2px solid var(--tinte);cursor:pointer;min-height:185px;position:relative;perspective:1000px;border-radius:4px}
+.flash.erledigt{border-color:var(--gruen);box-shadow:0 0 0 2px var(--gruen)}
+.flash .inner{position:relative;width:100%;height:100%;min-height:185px;transition:transform .5s;transform-style:preserve-3d}
+.flash.flipped .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;padding:18px;display:flex;flex-direction:column;justify-content:center}
+.face.front .term{font-family:'Archivo Black';font-size:1.1rem;text-transform:uppercase;color:var(--rot)}
+.face.front .hint{margin-top:8px;font-size:.76rem;color:var(--grau);text-transform:uppercase;letter-spacing:1px;font-weight:700}
+.face.front .check{position:absolute;top:10px;right:12px;font-size:1.2rem}
+.face.back{transform:rotateY(180deg);background:var(--tinte);color:#fff;font-size:.84rem;justify-content:space-between}
+.face.back .wbtns{display:flex;gap:8px;margin-top:10px}
+.face.back .wbtns button{flex:1;padding:8px 6px;font-size:.7rem}
+
+/* ====== KLICKER ====== */
+.klicker{background:var(--tinte);color:#fff;border-radius:4px;padding:30px;text-align:center;position:relative;overflow:hidden;border:2px solid var(--tinte)}
+.klicker h3{font-family:'Archivo Black';font-size:1.3rem;text-transform:uppercase;color:var(--gelb)}
+.klicker .ziel{font-size:.85rem;color:#bbb;margin:6px 0 18px}
+.faust{font-size:5rem;background:none;border:none;cursor:pointer;transition:transform .08s;user-select:none;line-height:1}
+.faust:hover{transform:scale(1.1);box-shadow:none}
+.faust:active{transform:scale(.85)}
+.stimmbar{height:30px;background:#333;border-radius:15px;overflow:hidden;margin:18px auto 8px;max-width:520px;border:2px solid #555;position:relative}
+.stimmfill{height:100%;width:0%;background:linear-gradient(90deg,var(--rot),var(--gelb));transition:width .15s;border-radius:13px}
+.marke75{position:absolute;left:75%;top:0;bottom:0;width:3px;background:#fff}
+.marke75::after{content:"75 %";position:absolute;top:-22px;left:-16px;font-size:.7rem;font-weight:900;color:var(--gelb)}
+.stimmtxt{font-family:'Archivo Black';font-size:1.1rem}
+.parole{min-height:28px;font-weight:700;color:var(--gelb);font-size:.95rem;margin-top:10px}
+.klicker .lehrtext{margin-top:18px;font-size:.82rem;color:#ccc;max-width:560px;margin-left:auto;margin-right:auto}
+
+/* ====== VERSUS / ARTEN / TABELLEN (wie gehabt) ====== */
+.versus{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--tinte);border-radius:4px;overflow:hidden;background:var(--papier)}
+.seite{padding:24px}
+.seite.gw{background:var(--rot-hell);border-right:2px solid var(--tinte)}
+.seite.ag{background:var(--blau-hell)}
+.seite h3{font-family:'Archivo Black';text-transform:uppercase;font-size:1rem;margin-bottom:12px}
+.seite.gw h3{color:var(--rot)} .seite.ag h3{color:var(--blau)}
+.seite ul{list-style:none}
+.seite li{padding:7px 0;border-bottom:1px dashed rgba(0,0,0,.15);font-size:.92rem}
+.seite li:last-child{border:none}
+@media(max-width:640px){.versus{grid-template-columns:1fr}.seite.gw{border-right:none;border-bottom:2px solid var(--tinte)}}
+
+.arten{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.art{background:var(--papier);border:2px solid var(--tinte);border-radius:4px;display:flex;flex-direction:column;transition:.15s}
+.art:hover{transform:translateY(-4px);box-shadow:5px 7px 0 rgba(0,0,0,.18)}
+.art .kopf{padding:14px 18px;color:#fff;font-family:'Archivo Black';text-transform:uppercase;font-size:.92rem}
+.art:nth-child(1) .kopf{background:var(--rot)} .art:nth-child(2) .kopf{background:var(--blau)} .art:nth-child(3) .kopf{background:var(--tinte)}
+.art .body{padding:16px 18px;font-size:.9rem;flex:1}
+.art .body ul{padding-left:18px;margin-top:6px}
+.art .lauf{padding:10px 18px;border-top:2px solid var(--tinte);font-size:.78rem;font-weight:700;text-transform:uppercase;background:var(--grund)}
+.merksatz{margin-top:18px;background:var(--gelb);border:2px solid var(--tinte);border-radius:4px;padding:16px 20px;font-size:.95rem;box-shadow:5px 5px 0 var(--tinte)}
+.merksatz strong{font-family:'Archivo Black';text-transform:uppercase;font-size:.8rem;display:block;margin-bottom:4px}
+
+table{width:100%;border-collapse:collapse;background:var(--papier);border:2px solid var(--tinte);font-size:.9rem}
+th{background:var(--tinte);color:#fff;text-align:left;padding:10px 14px;font-size:.76rem;text-transform:uppercase;letter-spacing:1px}
+td{padding:10px 14px;border-top:1px solid #ddd;vertical-align:top}
+td:first-child{font-weight:700}
+.tag{display:inline-block;padding:2px 10px;border-radius:3px;font-size:.72rem;font-weight:700;text-transform:uppercase}
+.tag.ok{background:var(--gruen-hell);color:var(--gruen)} .tag.nein{background:var(--rot-hell);color:var(--rot)} .tag.jein{background:#FFF6D6;color:#9A7B00}
+
+/* ====== STEPPER ====== */
+.stepper{background:var(--papier);border:2px solid var(--tinte);border-radius:4px;padding:26px}
+.step-track{display:flex;gap:4px;margin-bottom:22px}
+.step-dot{flex:1;height:8px;background:#ddd;border-radius:4px;transition:.3s;cursor:pointer}
+.step-dot.done{background:var(--rot)}
+.step-num{font-family:'Archivo Black';font-size:2.6rem;color:var(--rot);line-height:1}
+.step-titel{font-family:'Archivo Black';text-transform:uppercase;font-size:1.05rem;margin:6px 0 8px}
+.step-text{font-size:.93rem;color:#333;max-width:620px}
+.step-btns{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.step-emoji{font-size:2.2rem;margin-top:4px}
+
+/* ====== BOSS BATTLE ====== */
+.arena{background:linear-gradient(160deg,#1a1a1a,#3a0a14);color:#fff;border:3px solid var(--tinte);border-radius:6px;padding:26px;position:relative;overflow:hidden}
+.arena::before{content:"⚔️";position:absolute;font-size:9rem;opacity:.06;right:-20px;top:-20px}
+.kampfkopf{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;margin-bottom:22px}
+.kaempfer{text-align:center}
+.kaempfer .emoji{font-size:3rem;display:inline-block}
+.kaempfer.boss .emoji.wuetend{animation:pulse .5s infinite}
+.kaempfer .kname{font-family:'Archivo Black';font-size:.85rem;text-transform:uppercase;margin:4px 0 8px}
+.hpbar{height:18px;background:#333;border-radius:9px;overflow:hidden;border:2px solid #555}
+.hpfill{height:100%;background:linear-gradient(90deg,#2ECC71,#27AE60);transition:width .5s;border-radius:7px}
+.hpfill.boss{background:linear-gradient(90deg,#E74C3C,#C0392B)}
+.hptxt{font-size:.72rem;font-weight:900;margin-top:3px;letter-spacing:1px}
+.vsblitz{font-family:'Archivo Black';font-size:2rem;color:var(--gelb)}
+.combo{position:absolute;top:14px;right:18px;font-family:'Archivo Black';color:var(--gelb);font-size:1rem;z-index:5}
+.b-frage{font-weight:700;font-size:1.05rem;margin-bottom:6px}
+.b-kontext{font-size:.82rem;color:#ffb3b3;margin-bottom:14px}
+.b-opt{display:block;width:100%;text-align:left;text-transform:none;letter-spacing:0;font-weight:600;font-size:.92rem;padding:13px 16px;margin-bottom:10px;background:#2c2c2c;color:#fff;border-color:#555}
+.b-opt:hover:not(:disabled){box-shadow:3px 3px 0 var(--gelb);border-color:var(--gelb)}
+.b-opt.richtig{background:var(--gruen);border-color:#0F5230}
+.b-opt.falsch{background:var(--rot);border-color:var(--rot-dunkel)}
+.b-erkl{display:none;background:rgba(255,255,255,.1);border-left:4px solid var(--gelb);padding:12px 16px;font-size:.86rem;margin-top:6px;border-radius:0 4px 4px 0}
+.b-erkl.zeig{display:block}
+.b-ende{text-align:center;padding:34px 10px}
+.b-ende .riesig{font-family:'Archivo Black';font-size:clamp(2rem,7vw,3.4rem);animation:pop .5s}
+.b-ende.sieg .riesig{color:var(--gelb)} .b-ende.niederlage .riesig{color:#E74C3C}
+.dmg-pop{position:absolute;font-family:'Archivo Black';font-size:1.6rem;pointer-events:none;animation:floatUp .9s forwards;z-index:10}
+
+/* ====== ACHIEVEMENT TOAST ====== */
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(150%);background:var(--tinte);color:#fff;padding:14px 24px;border-radius:6px;border:2px solid var(--gelb);font-weight:700;z-index:1000;transition:transform .4s;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:90vw;text-align:center}
+#toast.zeig{transform:translateX(-50%) translateY(0)}
+#toast .ttitel{font-family:'Archivo Black';color:var(--gelb);font-size:.8rem;text-transform:uppercase;letter-spacing:1px}
+
+/* ====== FALL ====== */
+.fall{background:var(--papier);border:2px solid var(--tinte);border-radius:4px;overflow:hidden}
+.fall .kopf{background:var(--blau);color:#fff;padding:14px 22px;font-family:'Archivo Black';text-transform:uppercase;font-size:.88rem}
+.fall .body{padding:22px;font-size:.93rem}
+.fall .gegen{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;margin-top:14px}
+.fall .box{border:2px solid var(--tinte);border-radius:4px;padding:14px;font-size:.86rem}
+.fall .box h4{font-family:'Archivo Black';text-transform:uppercase;font-size:.76rem;margin-bottom:8px}
+.fall .box.f h4{color:var(--rot)} .fall .box.e h4{color:var(--blau)}
+.fall .vs{font-family:'Archivo Black';font-size:1.4rem;align-self:center;color:var(--grau)}
+@media(max-width:640px){.fall .gegen{grid-template-columns:1fr}.fall .vs{text-align:center}}
+
+footer{text-align:center;padding:36px 20px;font-size:.78rem;color:var(--grau)}
+.hl{background:linear-gradient(transparent 60%, #F5C51866 60%)}
+.sound-toggle{position:fixed;bottom:18px;right:18px;z-index:300;font-size:1.1rem;padding:9px 13px;border-radius:50%;background:var(--tinte);color:#fff;border-color:#000}
+</style>
+</head>
+<body>
+
+<!-- HUD -->
+<div id="hud">
+  <span class="lvl" id="lvlTag">LVL 1 · Azubi</span>
+  <div class="xpbar"><div class="xpfill" id="xpFill"></div></div>
+  <span class="xptxt" id="xpTxt">0 / 100 XP</span>
+  <span class="badges" id="badgeRow" title="Errungenschaften"></span>
+</div>
+
+<nav>
+  <a href="#grundbegriffe">🃏 Karten</a>
+  <a href="#klicker">✊ Urabstimmung</a>
+  <a href="#parteien">🤝 Parteien</a>
+  <a href="#arten">📜 3 Arten</a>
+  <a href="#geltung">⚖️ Geltung</a>
+  <a href="#ablauf">🔁 Ablauf</a>
+  <a href="#streik">🔥 Streik</a>
+  <a href="#fall">🏭 Fall</a>
+  <a href="#boss">⚔️ BOSS</a>
+</nav>
+
+<header>
+  <div class="placard">
+    <h1>Tarif-Arena<br><span>lernen oder aussperren lassen</span></h1>
+    <p>Kollektives Arbeitsrecht · Politik · BBS Haarentor</p>
+  </div>
+  <div class="hero-sub">▶ Sammle XP · Schalte Erfolge frei · Besiege DIE KLAUSUR ◀</div>
+</header>
+
+<div class="streikband"><span>✊ HÖHERE NOTEN! BESSERE MERKSÄTZE! 75 % URABSTIMMUNG FÜRS LERNEN! ✊ FRIEDENSPFLICHT GILT NICHT FÜR PROKRASTINATION! ✊ WER NICHT LERNT, WIRD AUSGESPERRT (AUS DER NOTENSKALA)! ✊ TARIFAUTONOMIE HEISST: DEINE NOTE VERHANDELST DU SELBST! ✊&nbsp;</span></div>
+
+<main>
+
+<!-- ============ FLASHCARDS ============ -->
+<section id="grundbegriffe">
+  <span class="eyebrow">Phase 1 · je 10 XP</span>
+  <h2>🃏 Begriffs-Grind</h2>
+  <p class="intro">Karte antippen → Definition lesen → ehrlich antworten: <strong>„Wusste ich"</strong> gibt XP, <strong>„Nochmal"</strong> legt die Karte zurück in den Stapel. Schaffst du alle 9, gibt's einen Erfolg. Lügen zählt nicht, die Klausur merkt's.</p>
+  <div class="cards" id="kartenGrid"></div>
+</section>
+
+<!-- ============ KLICKER ============ -->
+<section id="klicker">
+  <span class="eyebrow">Phase 2 · Minigame · 30 XP</span>
+  <h2>✊ Der Urabstimmungs-Klicker</h2>
+  <p class="intro">Ohne 75 % Zustimmung kein Streik – das ist die Regel der 1. Urabstimmung. Mobilisiere die Belegschaft: <strong>KLICK DIE FAUST.</strong></p>
+  <div class="klicker">
+    <h3 id="klickTitel">Mobilisierung läuft…</h3>
+    <div class="ziel">Erreiche 75 % Zustimmung für die 1. Urabstimmung</div>
+    <button class="faust" id="faust" aria-label="Faust klicken zum Mobilisieren">✊</button>
+    <div class="stimmbar"><div class="stimmfill" id="stimmFill"></div><div class="marke75"></div></div>
+    <div class="stimmtxt"><span id="stimmPct">0</span> % Zustimmung</div>
+    <div class="parole" id="parole">&nbsp;</div>
+    <div class="lehrtext">📚 Lerneffekt im Chaos: <strong>1. Urabstimmung = 75 %</strong> nötig für den Streik. Nach Neuverhandlungen reicht in der <strong>2. Urabstimmung schon 25 %</strong> Zustimmung, um den Streik zu beenden. Hoch rein, leicht raus.</div>
+  </div>
+</section>
+
+<!-- ============ PARTEIEN ============ -->
+<section id="parteien">
+  <span class="eyebrow">Wissen</span>
+  <h2>🤝 Die Tarifparteien</h2>
+  <p class="intro">Zwei Ecken im Ring. Der Staat sitzt auf der Tribüne und darf nur zugucken – das ist <strong>Tarifautonomie</strong> (Art. 9 (3) GG, Koalitionsfreiheit).</p>
+  <div class="versus">
+    <div class="seite gw">
+      <h3>🟥 Team Gewerkschaft</h3>
+      <ul>
+        <li><strong>Wer:</strong> Freiwillige Zusammenschlüsse von Arbeitnehmern zur Wahrung &amp; Förderung der Arbeitsbedingungen</li>
+        <li><strong>Boss-Boss:</strong> DGB (Deutscher Gewerkschaftsbund)</li>
+        <li><strong>Kader:</strong> IG Metall, ver.di, IG BCE, GdP, GEW …</li>
+        <li><strong>Moves:</strong> Tarifverhandlungen, Vertrauensleute im Betrieb, Sozialpolitik-Stellungnahmen</li>
+      </ul>
+    </div>
+    <div class="seite ag">
+      <h3>🟦 Team Arbeitgeberverband</h3>
+      <ul>
+        <li><strong>Wer:</strong> Freiwillige Zusammenschlüsse von Arbeitgebern gleicher Wirtschaftszweige einer Region</li>
+        <li><strong>Boss-Boss:</strong> BDA (Bundesvereinigung der Deutschen Arbeitgeberverbände)</li>
+        <li><strong>Kader:</strong> Gesamtmetall, Landesverbände …</li>
+        <li><strong>Moves:</strong> Interessen der Unternehmen vertreten, Aussperrung als Konter</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ARTEN ============ -->
+<section id="arten">
+  <span class="eyebrow">Klausur-Klassiker · Aufgabe 5</span>
+  <h2>📜 Die drei Vertragsarten</h2>
+  <p class="intro">Wenn du EINE Sache aus dieser Seite mitnimmst, dann diese drei Kästen. Die Wahrscheinlichkeit, dass das drankommt: gefühlt 110 %.</p>
+  <div class="arten">
+    <div class="art">
+      <div class="kopf">💰 Lohn- &amp; Gehaltstarifvertrag</div>
+      <div class="body">Das <strong>Geld-Update</strong>. Legt konkrete Beträge fest:
+        <ul><li>Entgelt pro Stunde/Monat (Entgeltgruppen)</li><li>Ausbildungsvergütung (nach Lehrjahr)</li></ul>
+      </div>
+      <div class="lauf">⏱ kurz: 1–2 Jahre</div>
+    </div>
+    <div class="art">
+      <div class="kopf">🗂️ Rahmentarifvertrag</div>
+      <div class="body">Die <strong>Sortier-Maschine</strong>. Wer kommt in welche Schublade?
+        <ul><li>Eingruppierung nach Ausbildung, Alter, Schwierigkeit</li><li>Entgeltgruppen &amp; -formen (Zeitlohn, Akkord, Prämie, Provision)</li></ul>
+      </div>
+      <div class="lauf">⏱ mehrere Jahre</div>
+    </div>
+    <div class="art">
+      <div class="kopf">🧥 Manteltarifvertrag</div>
+      <div class="body">Der <strong>Mantel um alles andere</strong>:
+        <ul><li>Arbeitszeit, Urlaub, Probezeit, Kündigung</li><li>Lohnfortzahlung bei Krankheit</li><li>Zuschläge, 13. Gehalt, VL</li></ul>
+      </div>
+      <div class="lauf">⏱ mehrere Jahre</div>
+    </div>
+  </div>
+  <div class="merksatz">
+    <strong>🧠 Eselsbrücke</strong>
+    <span class="hl">RAHMEN</span> = das Regal (Einteilung) · <span class="hl">LOHN/GEHALT</span> = was ins Regal gelegt wird (konkrete €) · <span class="hl">MANTEL</span> = der Mantel, der über allem hängt (alle übrigen Arbeitsbedingungen).
+  </div>
+</section>
+
+<!-- ============ GELTUNG ============ -->
+<section id="geltung">
+  <span class="eyebrow">Aufgaben 3, 4 &amp; 7</span>
+  <h2>⚖️ Geltung &amp; Tarifbindung</h2>
+  <p class="intro">Drei Geltungsbereiche am Beispiel Textil-Design AG (Köln):</p>
+  <table>
+    <tr><th>Bereich</th><th>Frage dahinter</th><th>Beispiel</th></tr>
+    <tr><td>🗺️ räumlich</td><td>WO gilt der TV?</td><td>Tarifgebiet, z. B. NRW (Köln liegt darin)</td></tr>
+    <tr><td>🏭 fachlich / betrieblich</td><td>Für WELCHE BRANCHE?</td><td>Textilindustrie</td></tr>
+    <tr><td>👤 persönlich</td><td>Für WEN?</td><td>Arbeitnehmer, Azubis (z. B. Anja Fritsche), Angestellte</td></tr>
+  </table>
+  <h3 style="margin:30px 0 10px;font-size:1.05rem;font-family:'Archivo Black';text-transform:uppercase">Wann bist du gebunden?</h3>
+  <table>
+    <tr><th>Situation</th><th>Gebunden?</th><th>Warum</th></tr>
+    <tr><td>AG im Verband + AN in Gewerkschaft</td><td><span class="tag ok">Ja</span></td><td>Beidseitige Tarifbindung über Mitgliedschaft</td></tr>
+    <tr><td>Firmen-/Haustarifvertrag</td><td><span class="tag ok">Ja</span></td><td>AG bindet sich selbst – ohne Verband</td></tr>
+    <tr><td>Allgemeinverbindlich (§ 5 TVG)</td><td><span class="tag ok">Ja</span></td><td>Bundesarbeitsminister erklärt TV für die GANZE Branche verbindlich</td></tr>
+    <tr><td>Nicht-Mitglied im Tarifbetrieb</td><td><span class="tag jein">Faktisch ja</span></td><td>Bekommt meist Tariflohn (sonst Gewerkschafts-Beitritt droht) – aber <strong>KEIN Rechtsanspruch</strong> vor Gericht! 💥</td></tr>
+  </table>
+  <div class="merksatz">
+    <strong>⚠️ Drei Punkte, die Punkte bringen</strong>
+    1) Tariflöhne = <em>Mindestsätze</em> (besser ja, schlechter nie). 2) Betriebsvereinbarung &amp; Arbeitsvertrag dürfen NICHT unter den TV – der hat Vorrang. 3) Sittenwidrig = Lohn unter ⅔ des branchenüblichen Tariflohns (BAG 2009).
+  </div>
+</section>
+
+<!-- ============ ABLAUF ============ -->
+<section id="ablauf">
+  <span class="eyebrow">Aufgabe 9 · das Schaubild · 25 XP fürs Durchklicken</span>
+  <h2>🔁 Der Tarif-Storymodus</h2>
+  <p class="intro">10 Kapitel von „alter Vertrag gekündigt" bis „neuer Vertrag, alle wieder lieb". Genau diese Reihenfolge gehört ins Schaubild.</p>
+  <div class="stepper">
+    <div class="step-track" id="track"></div>
+    <div class="step-emoji" id="sEmoji">📭</div>
+    <div class="step-num" id="sNum">1</div>
+    <div class="step-titel" id="sTitel"></div>
+    <div class="step-text" id="sText"></div>
+    <div class="step-btns">
+      <button id="zurueck">← Zurück</button>
+      <button class="primaer" id="weiter">Weiter →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STREIK ============ -->
+<section id="streik">
+  <span class="eyebrow">Fangfragen-Festival</span>
+  <h2>🔥 Streikarten: legal, illegal, Kündigung</h2>
+  <table>
+    <tr><th>Art</th><th>Was passiert</th><th>Zulässig?</th></tr>
+    <tr><td>📢 Warnstreik</td><td>Kurz &amp; befristet, WÄHREND der Verhandlungen – „wir meinen's ernst"</td><td><span class="tag ok">Ja</span></td></tr>
+    <tr><td>🛑 Vollstreik</td><td>Alle legen die Arbeit nieder – komplettes Tarifgebiet/Betrieb</td><td><span class="tag ok">Ja</span></td></tr>
+    <tr><td>🎯 Schwerpunkt-/Teilstreik</td><td>Nur Schlüsselbetriebe – maximaler Schaden, minimaler Aufwand</td><td><span class="tag ok">Ja</span></td></tr>
+    <tr><td>🐗 Wilder Streik</td><td>Spontan, OHNE Gewerkschaft → rechtswidrig, <strong>Kündigung droht</strong></td><td><span class="tag nein">Nein</span></td></tr>
+    <tr><td>🫂 Sympathie-/Solidaritätsstreik</td><td>Fremde Gewerkschaften streiken mit (sind nicht Tarifpartner)</td><td><span class="tag nein">Grds. nein</span></td></tr>
+    <tr><td>🔒 Aussperrung</td><td>Konter der ARBEITGEBER: Betrieb dicht, kein Zutritt, kein Lohn</td><td><span class="tag ok">Ja</span></td></tr>
+  </table>
+  <div class="merksatz">
+    <strong>🧠 Drei Regeln</strong>
+    1) Streik nur, wenn die <em>zuständige Gewerkschaft</em> ihn führt. 2) Während TV-Laufzeit: <em>Friedenspflicht</em> – sonst Schadensersatz. 3) Streikende kriegen keinen Lohn – nur Mitglieder kriegen <em>Streikgeld</em> aus der Gewerkschaftskasse. Nicht-Mitglieder streiken gratis. 🙃
+  </div>
+</section>
+
+<!-- ============ FALL ============ -->
+<section id="fall">
+  <span class="eyebrow">Ausgangssituation der Aufgaben 1, 6, 7</span>
+  <h2>🏭 Der Fall: „Ein passender Abschluss?"</h2>
+  <div class="fall">
+    <div class="kopf">Textil-Design AG (Köln) · IG-TEX 🆚 AVDTEX · Anja ist fassungslos</div>
+    <div class="body">
+      Azubi <strong>Anja Fritsche</strong> hat das Plakat gesehen: <strong>„5,5 % MEHR!"</strong>. Sie refresht die Gewerkschafts-Website wie einen Sneaker-Drop. Um 14:30 Uhr kommt der Abschluss – und er ist… ernüchternd. Ausbilderin <strong>Frau Harlang</strong>: maximal entspannt.
+      <div class="gegen">
+        <div class="box f"><h4>✊ Forderung (das Plakat)</h4>+5,5 % ab 01. Juli · Laufzeit 12 Monate · Altersteilzeit verhandeln · Übernahme nach Ausbildung mind. 6 Monate</div>
+        <div class="vs">VS</div>
+        <div class="box e"><h4>📄 Abschluss (die Realität)</h4>3 Nullmonate (Jul–Sep) · Okt–Dez: +50 € pauschal (Azubis 25 €) · ab Januar +1,5 % · +1,5 % Urlaubsgeld · Laufzeit <strong>24 Monate</strong></div>
+      </div>
+      <p style="margin-top:16px"><strong>Warum trotzdem „passend"? (Aufg. 1):</strong> Forderungen sind Verhandlungsmasse – man fordert hoch, um Spielraum zu haben. Bei schwacher Branchenlage ist ein Abschluss ohne Streik schon ein Erfolg, und die Gewerkschaft muss das Ergebnis ihren Mitgliedern „verkaufen". Harlang kennt das Ritual, Anja hat das Plakat wörtlich genommen.</p>
+      <p style="margin-top:10px"><strong>Personalabteilung weint (Aufg. 6):</strong> Neue Entgelte einpflegen, Staffeln anpassen, Nullmonate + Festbeträge korrekt abrechnen, alle informieren, Budget neu planen.</p>
+      <p style="margin-top:10px"><strong>Warum kriegen Nicht-Mitglieder auch Tariflohn? (Aufg. 7):</strong> Würde der AG sie schlechter stellen, treibt er sie direkt in die Gewerkschaft. Aber: kein Rechtsanspruch!</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BOSS ============ -->
+<section id="boss">
+  <span class="eyebrow">Endgegner · je Treffer 15 XP</span>
+  <h2>⚔️ Boss-Kampf: DIE KLAUSUR</h2>
+  <p class="intro">10 Fragen. Richtige Antwort = du machst Schaden (Combos geben Bonus-Schaden 🔥). Falsche Antwort = DIE KLAUSUR schlägt zurück. Besiege sie, bevor sie dich besiegt.</p>
+  <div class="arena" id="arena"></div>
+</section>
+
+</main>
+
+<button class="sound-toggle" id="soundBtn" title="Sound an/aus">🔊</button>
+<div id="toast"><div class="ttitel" id="toastTitel"></div><div id="toastText"></div></div>
+<footer>TARIF-ARENA · gebaut aus dem Unterrichtsmaterial Politik (BBS Haarentor) · Friedenspflicht endet, wenn die Klausur beginnt ✊</footer>
+
+<script>
+/* ================= SOUND (WebAudio, keine Dateien) ================= */
+let soundAn = true, audioCtx = null;
+function beep(freq, dur=0.12, type='square', vol=0.06){
+  if(!soundAn) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type=type; o.frequency.value=freq; g.gain.value=vol;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+dur);
+    o.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+}
+const sRichtig=()=>{beep(660,.1);setTimeout(()=>beep(880,.14),90)};
+const sFalsch =()=>{beep(220,.18,'sawtooth');setTimeout(()=>beep(160,.22,'sawtooth'),120)};
+const sLevel  =()=>{[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.13,'triangle',.08),i*110))};
+const sKlick  =()=>beep(440+Math.random()*200,.05,'square',.04);
+document.getElementById('soundBtn').addEventListener('click',e=>{
+  soundAn=!soundAn; e.target.textContent=soundAn?'🔊':'🔇';
+});
+
+/* ================= XP / LEVEL / ACHIEVEMENTS ================= */
+let xp=0, level=1;
+const levelNamen=["Azubi","Vertrauensperson","Betriebsrat","Verhandlungsführer:in","Tarif-Legende","DGB-Endboss"];
+const xpProLevel=100;
+function xpRender(){
+  const inLvl = xp % xpProLevel, pct = inLvl/xpProLevel*100;
+  document.getElementById('xpFill').style.width=pct+'%';
+  document.getElementById('xpTxt').textContent=`${inLvl} / ${xpProLevel} XP`;
+  document.getElementById('lvlTag').textContent=`LVL ${level} · ${levelNamen[Math.min(level-1,levelNamen.length-1)]}`;
+}
+function gibXP(n, x, y){
+  xp+=n;
+  const f=document.createElement('div');
+  f.className='xp-float'; f.textContent='+'+n+' XP';
+  f.style.left=(x||window.innerWidth/2)+'px'; f.style.top=(y||window.innerHeight/2)+'px';
+  document.body.appendChild(f); setTimeout(()=>f.remove(),1000);
+  const neuLvl=Math.floor(xp/xpProLevel)+1;
+  if(neuLvl>level){level=neuLvl;sLevel();konfettiRegen(60);zeigeToast('🆙 LEVEL UP!','Du bist jetzt: '+levelNamen[Math.min(level-1,levelNamen.length-1)]);}
+  xpRender();
+}
+const erfolge={};
+function erfolg(id,emoji,titel,text){
+  if(erfolge[id])return;
+  erfolge[id]=emoji;
+  document.getElementById('badgeRow').textContent=Object.values(erfolge).join(' ');
+  zeigeToast(emoji+' Erfolg freigeschaltet: '+titel,text);
+  sLevel(); konfettiRegen(30);
+}
+let toastTimer;
+function zeigeToast(titel,text){
+  document.getElementById('toastTitel').textContent=titel;
+  document.getElementById('toastText').textContent=text;
+  const t=document.getElementById('toast');
+  t.classList.add('zeig');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('zeig'),3200);
+}
+
+/* ================= KONFETTI ================= */
+const farben=['#C8102E','#F5C518','#1F4E79','#1E7B45','#6B2D8C','#fff'];
+function konfettiRegen(n){
+  for(let i=0;i<n;i++){
+    const k=document.createElement('div');
+    k.className='konfetti';
+    k.style.left=Math.random()*100+'vw';
+    k.style.background=farben[Math.floor(Math.random()*farben.length)];
+    k.style.transform=`rotate(${Math.random()*360}deg)`;
+    const dauer=1.6+Math.random()*1.4;
+    k.animate([{transform:k.style.transform+' translateY(0)'},{transform:`rotate(${Math.random()*720}deg) translateY(105vh)`}],{duration:dauer*1000,easing:'ease-in'});
+    document.body.appendChild(k);
+    setTimeout(()=>k.remove(),dauer*1000);
+  }
+}
+
+/* ================= FLASHCARDS ================= */
+const karten=[
+ {t:"Tarifautonomie",h:"Wer darf NICHT mitreden?",b:"Tarifpartner entscheiden völlig unabhängig. Der Staat darf sich nicht einmischen – Art. 9 (3) GG (Koalitionsfreiheit)."},
+ {t:"Tarifrecht",h:"Rechtliche Grundlage?",b:"Teil des kollektiven Arbeitsrechts. Grundlage: Tarifvertragsgesetz (TVG). Schriftform nötig + Eintrag ins Tarifregister beim Bundesarbeitsministerium."},
+ {t:"Friedenspflicht",h:"Während der Laufzeit…",b:"Während der TV-Laufzeit keine Arbeitskampfmaßnahmen für NEUE Forderungen – sonst Schadensersatzpflicht."},
+ {t:"Urabstimmung",h:"75 % oder 25 %?",b:"1. Urabstimmung: mind. 75 % für den Streik. 2. Urabstimmung (über neues Ergebnis): nur 25 % Zustimmung nötig, um den Streik zu beenden."},
+ {t:"Allgemeinverbindlichkeit",h:"§ 5 TVG",b:"Bundesarbeitsminister erklärt TV (auf Antrag, mit Tarifausschuss) für allgemeinverbindlich → gilt für die GANZE Branche, auch ohne Mitgliedschaft."},
+ {t:"Schlichtung",h:"Vor oder nach dem Streik?",b:"Neutrale, angesehene Person vermittelt und bietet einen Schiedsspruch an – muss aber nicht angenommen werden. Merke: Schlichtung geht VOR Streik!"},
+ {t:"Aussperrung",h:"Waffe welcher Seite?",b:"Konter der ARBEITGEBER: Arbeitsverhältnisse vieler AN werden aufgehoben, Arbeits- &amp; Lohnzahlungspflicht entfällt."},
+ {t:"Tarifbindung",h:"Wer hat Rechtsanspruch?",b:"AG im Verband + AN in Gewerkschaft (oder Haus-TV / Allgemeinverbindlichkeit). Nicht-Mitglieder kriegen meist Tariflohn – aber OHNE Rechtsanspruch."},
+ {t:"Betriebsvereinbarung",h:"Wer schließt sie ab?",b:"BETRIEBSRAT + Arbeitgeber (NICHT Gewerkschaft!). Darf AN nie schlechter stellen als der Tarifvertrag."}
+];
+let kartenGewusst=0;
+const grid=document.getElementById('kartenGrid');
+karten.forEach((k,idx)=>{
+  const d=document.createElement('div');
+  d.className='flash'; d.tabIndex=0;
+  d.innerHTML=`<div class="inner">
+    <div class="face front"><span class="check" id="chk${idx}"></span><div class="term">${k.t}</div><div class="hint">💭 ${k.h}</div></div>
+    <div class="face back"><div>${k.b}</div>
+      <div class="wbtns"><button class="gruenb" data-w="1">✅ Wusste ich (+10)</button><button data-w="0">🔁 Nochmal</button></div>
+    </div></div>`;
+  const flip=()=>{d.classList.toggle('flipped');sKlick();};
+  d.addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')flip();});
+  d.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}});
+  d.querySelectorAll('.wbtns button').forEach(b=>b.addEventListener('click',e=>{
+    e.stopPropagation();
+    if(b.dataset.w==='1'){
+      if(!d.classList.contains('erledigt')){
+        d.classList.add('erledigt');
+        document.getElementById('chk'+idx).textContent='✅';
+        kartenGewusst++; sRichtig();
+        gibXP(10,e.clientX,e.clientY);
+        if(kartenGewusst===1)erfolg('erste','🃏','Erster Begriff!','Einer sitzt. Acht warten.');
+        if(kartenGewusst===karten.length)erfolg('alle','🧠','Begriffs-Gott','Alle 9 Begriffe gemeistert!');
+      }
+    } else { sFalsch(); zeigeToast('🔁 Ehrlichkeit zahlt sich aus','Karte bleibt im Stapel. Respekt fürs Zugeben.'); }
+    d.classList.remove('flipped');
+  }));
+  grid.appendChild(d);
+});
+
+/* ================= URABSTIMMUNGS-KLICKER ================= */
+const parolen=["„HÖHER! SCHNELLER! TARIFIER!“","„WAS WOLLEN WIR? 5,5 %! WANN? AB JULI!“","„OHNE UNS LÄUFT HIER GAR NIX!“","„NULLMONATE? NULL BOCK!“","„EIN BETRIEB, EINE FAUST!“","Kollege Bernd bringt Bockwurst zur Demo 🌭","Die Trommelgruppe stimmt sich ein 🥁","Jemand hat Trillerpfeifen verteilt 😱","„AUCH AZUBIS SIND MENSCHEN!“","Frau Harlang nickt anerkennend ☕"];
+let stimmen=0, klickerFertig=false;
+const faust=document.getElementById('faust');
+faust.addEventListener('click',e=>{
+  if(klickerFertig){zeigeToast('✅ Quorum erreicht','75 % stehen. Der Streik kann beginnen – Lerneffekt gesichert.');return;}
+  stimmen=Math.min(100,stimmen+2+Math.floor(Math.random()*3));
+  sKlick();
+  document.getElementById('stimmFill').style.width=stimmen+'%';
+  document.getElementById('stimmPct').textContent=stimmen;
+  document.getElementById('parole').textContent=parolen[Math.floor(Math.random()*parolen.length)];
+  if(stimmen>=75&&!klickerFertig){
+    klickerFertig=true;
+    document.getElementById('klickTitel').textContent='✊ 75 % ERREICHT – STREIK GENEHMIGT! ✊';
+    document.getElementById('parole').textContent='Die 1. Urabstimmung ist durch. Das vergisst du nie wieder.';
+    konfettiRegen(80); sLevel();
+    gibXP(30,e.clientX,e.clientY);
+    erfolg('streik','✊','Streikführer:in','75 %-Quorum der 1. Urabstimmung erreicht!');
+  }
+});
+
+/* ================= STEPPER ================= */
+const steps=[
+ {e:"📭",t:"Kündigung des alten Tarifvertrags",x:"Eine Tarifpartei (meist die Gewerkschaft) kündigt den auslaufenden Vertrag. Die Friedenspflicht für neue Forderungen endet."},
+ {e:"🪑",t:"Tarifverhandlungen",x:"Gewerkschaft und Arbeitgeberverband treffen sich zu Verhandlungsrunden – oft mehrere (bei Textil-Design: die dritte)."},
+ {e:"💥",t:"Erklärung des Scheiterns",x:"Keine Einigung? Eine Seite (meist die Gewerkschaft) erklärt die Verhandlungen offiziell für gescheitert."},
+ {e:"🕊️",t:"Schlichtungsverfahren",x:"Ein neutraler Schlichter mit hohem Ansehen vermittelt und bietet einen Schiedsspruch an. WICHTIG: Schlichtung geht vor Streik! Annahme → direkt neuer Tarifvertrag."},
+ {e:"🚫",t:"Scheitern der Schlichtung",x:"Schiedsspruch abgelehnt → auch die Schlichtung ist gescheitert. Jetzt wird's ernst."},
+ {e:"🗳️",t:"1. Urabstimmung (75 %)",x:"Die Gewerkschaftsmitglieder stimmen ab. Mindestens 75 % müssen JA zum Streik sagen."},
+ {e:"✊",t:"STREIK",x:"Planmäßige, vorübergehende Arbeitsniederlegung. Arbeitsverhältnisse ruhen, kein Lohn – Mitglieder bekommen Streikgeld aus der Gewerkschaftskasse."},
+ {e:"🔒",t:"Konter: Aussperrung",x:"Die Arbeitgeber können aussperren: Betrieb dicht, kein Zutritt, Lohnzahlungspflicht entfällt."},
+ {e:"🤝",t:"Neuverhandlungen + 2. Urabstimmung (25 %)",x:"Es wird neu verhandelt. Über das Ergebnis wird wieder abgestimmt – diesmal reichen 25 % Zustimmung, um den Streik zu beenden."},
+ {e:"📜",t:"Neuer Tarifvertrag 🎉",x:"Der neue TV tritt in Kraft – und mit ihm die Friedenspflicht für die gesamte Laufzeit. Bis zum nächsten Mal."}
+];
+let cur=0, ablaufKomplett=false, maxStep=0;
+const track=document.getElementById('track');
+steps.forEach((s,i)=>{const d=document.createElement('div');d.className='step-dot';d.addEventListener('click',()=>{cur=i;rendStep();});track.appendChild(d);});
+function rendStep(){
+  maxStep=Math.max(maxStep,cur);
+  document.getElementById('sEmoji').textContent=steps[cur].e;
+  document.getElementById('sNum').textContent=cur+1;
+  document.getElementById('sTitel').textContent=steps[cur].t;
+  document.getElementById('sText').textContent=steps[cur].x;
+  [...track.children].forEach((d,i)=>d.classList.toggle('done',i<=cur));
+  document.getElementById('zurueck').disabled=cur===0;
+  document.getElementById('weiter').disabled=cur===steps.length-1;
+  if(cur===steps.length-1&&!ablaufKomplett&&maxStep===steps.length-1){
+    ablaufKomplett=true;
+    gibXP(25); konfettiRegen(40);
+    erfolg('ablauf','🔁','Story durchgespielt','Alle 10 Schritte des Tarif-Ablaufs gesehen!');
+  }
+}
+document.getElementById('weiter').addEventListener('click',()=>{if(cur<steps.length-1){cur++;sKlick();rendStep();}});
+document.getElementById('zurueck').addEventListener('click',()=>{if(cur>0){cur--;sKlick();rendStep();}});
+rendStep();
+
+/* ================= BOSS BATTLE ================= */
+const fragen=[
+ {f:"Festbetrag-Falle: Alle Löhne steigen um 50 € monatlich. Maier verdient 2.500 €, Kinnen 1.250 € brutto. Was stimmt?",k:"⚠️ Die Rechenaufgabe, an der ganze Klassen scheitern.",o:["Beide brutto +60 %","Maier brutto +2 %, Kinnen brutto +4 %","Beide netto +60,00 €","Maier netto +2 %, Kinnen netto +4 %"],r:1,e:"50/2500 = 2 %, 50/1250 = 4 %. Festbeträge wirken relativ stärker bei kleinen Gehältern. Netto-Aussagen sind falsch (Steuern &amp; Abgaben!)."},
+ {f:"Wer sind die Tarifvertragspartner im Fall Textil-Design AG?",o:["Anja Fritsche &amp; Frau Harlang","Betriebsrat &amp; Geschäftsführung","Gewerkschaft IG-TEX &amp; Arbeitgeberverband AVDTEX","Der Staat &amp; die Textil-Design AG"],r:2,e:"Tarifverträge schließen Gewerkschaften mit Arbeitgeberverbänden (oder einzelnen AG). Der Betriebsrat macht Betriebsvereinbarungen, KEINE Tarifverträge."},
+ {f:"Urlaubstage, Probezeit, Kündigungsfristen – welcher Vertrag?",o:["Lohn- &amp; Gehaltstarifvertrag","Rahmentarifvertrag","Manteltarifvertrag","Haustarifvertrag"],r:2,e:"Der MANTELtarifvertrag legt sich um alle allgemeinen Arbeitsbedingungen."},
+ {f:"1. Urabstimmung über den Streik – wie viel Zustimmung?",o:["25 %","50 %","75 %","100 %"],r:2,e:"75 % für den Start. Zum Beenden (2. Urabstimmung über neues Ergebnis) reichen 25 %."},
+ {f:"Ein wilder Streik ist…",o:["ein besonders langer Streik","ohne Gewerkschaft – rechtswidrig, Kündigung droht","ein Streik in Schlüsselbetrieben","kurz, während der Verhandlungen"],r:1,e:"Wild = spontan ohne Gewerkschaft = rechtswidrig. Der kurze Streik während der Verhandlungen wäre der (legale) WARNstreik."},
+ {f:"Allgemeinverbindlichkeitserklärung (§ 5 TVG) bedeutet…",o:["TV gilt nur für Gewerkschaftsmitglieder","der Staat legt Löhne selbst fest","TV gilt für die ganze Branche – auch ohne Mitgliedschaft","der TV läuft unbegrenzt"],r:2,e:"Der Bundesarbeitsminister erklärt den TV für allgemeinverbindlich – dann gilt er branchenweit, Mitgliedschaft egal."},
+ {f:"Warum zahlt die Textil-Design AG auch Nicht-Mitgliedern den Tariflohn?",o:["Gesetzliche Pflicht","Sonst treibt man sie in die Gewerkschaft","Der Betriebsrat erzwingt es","Nicht-Mitglieder haben Rechtsanspruch"],r:1,e:"Schlechterstellung würde Nicht-Mitglieder direkt zum Gewerkschaftsbeitritt motivieren. ABER: Rechtsanspruch haben nur Mitglieder!"},
+ {f:"Während der TV-Laufzeit gilt…",o:["Verhandlungspflicht","Friedenspflicht – kein Arbeitskampf für neue Forderungen","jederzeit Streikrecht","Schlichtungszwang"],r:1,e:"Friedenspflicht: kein Streik / keine Aussperrung für NEUE Forderungen – sonst Schadensersatz. Vorteil AG: Planungssicherheit."},
+ {f:"Betriebsrat + Arbeitgeber einigen sich schriftlich auf neue Freitags-Arbeitszeiten. Das nennt man…",k:"🪤 Fangfrage aus Übung 5!",o:["Tarifvertrag","Manteltarifvertrag","Betriebsvereinbarung","Arbeitsvertrag"],r:2,e:"BETRIEBSRAT + AG = Betriebsvereinbarung. Für einen Tarifvertrag bräuchte es eine GEWERKSCHAFT als Partner."},
+ {f:"Verhandlungen gescheitert, Schlichtung gescheitert – was kommt als Nächstes?",o:["Sofortiger Vollstreik","1. Urabstimmung (75 %)","Aussperrung durch den AG","Direkt neuer Tarifvertrag"],r:1,e:"Reihenfolge: Scheitern → Schlichtung → scheitert auch → 1. Urabstimmung (75 %) → Streik → ggf. Aussperrung → Neuverhandlung → 2. Urabstimmung (25 %) → neuer TV."}
+];
+const bossSprueche=["„Nenne mir § 5 TVG oder VERGEHE!“","„Deine Eselsbrücken sind MIR ein Witz!“","„Ich habe schon GANZE KLASSEN verschlungen!“","„75 %? 25 %? DU VERWECHSELST ES DOCH EH!“","„Multiple Choice ist meine MUTTERSPRACHE!“"];
+let bossHP=100, spielerHP=100, qi=0, combo=0, maxCombo=0, treffer=0;
+const arena=document.getElementById('arena');
+function dmgPop(text,farbe,seite){
+  const d=document.createElement('div');
+  d.className='dmg-pop'; d.textContent=text; d.style.color=farbe;
+  d.style.left=seite==='boss'?'72%':'14%'; d.style.top='80px';
+  arena.appendChild(d); setTimeout(()=>d.remove(),900);
+}
+function rendBoss(){
+  if(bossHP<=0){ siegScreen(true); return; }
+  if(spielerHP<=0){ siegScreen(false); return; }
+  if(qi>=fragen.length){ siegScreen(bossHP<spielerHP); return; }
+  const q=fragen[qi];
+  arena.innerHTML=`
+    ${combo>=2?`<div class="combo">🔥 COMBO x${combo}</div>`:''}
+    <div class="kampfkopf">
+      <div class="kaempfer"><span class="emoji">🧑‍🎓</span><div class="kname">DU (Azubi)</div>
+        <div class="hpbar"><div class="hpfill" style="width:${spielerHP}%"></div></div><div class="hptxt">${spielerHP} HP</div></div>
+      <div class="vsblitz">⚡VS⚡</div>
+      <div class="kaempfer boss"><span class="emoji ${bossHP<40?'wuetend':''}">📝👹</span><div class="kname">DIE KLAUSUR</div>
+        <div class="hpbar"><div class="hpfill boss" style="width:${bossHP}%"></div></div><div class="hptxt">${bossHP} HP</div></div>
+    </div>
+    <div class="b-kontext" style="text-align:center;font-style:italic">${bossSprueche[qi%bossSprueche.length]}</div>
+    <div class="b-frage">Frage ${qi+1}/${fragen.length}: ${q.f}</div>
+    ${q.k?`<div class="b-kontext">${q.k}</div>`:''}
+    <div id="bopts"></div>
+    <div class="b-erkl" id="berkl">${q.e}</div>
+    <div class="step-btns"><button class="primaer" id="bNext" style="display:none">Nächster Angriff →</button></div>`;
+  const opts=document.getElementById('bopts');
+  q.o.forEach((o,i)=>{
+    const b=document.createElement('button'); b.className='b-opt'; b.innerHTML=String.fromCharCode(97+i)+') '+o;
+    b.addEventListener('click',e=>{
+      if(arena.dataset.locked)return;
+      arena.dataset.locked='1';
+      [...opts.children].forEach(x=>x.disabled=true);
+      if(i===q.r){
+        combo++; maxCombo=Math.max(maxCombo,combo); treffer++;
+        const dmg=10+Math.min(combo-1,4)*2;
+        bossHP=Math.max(0,bossHP-dmg);
+        b.classList.add('richtig'); sRichtig();
+        dmgPop('-'+dmg,'#F5C518','boss');
+        gibXP(15,e.clientX,e.clientY);
+        if(combo===3)erfolg('combo3','🔥','Heißer Lauf','3er-Combo im Boss-Kampf!');
+      } else {
+        combo=0; spielerHP=Math.max(0,spielerHP-15);
+        b.classList.add('falsch'); opts.children[q.r].classList.add('richtig');
+        sFalsch(); dmgPop('-15','#E74C3C','spieler');
+        document.body.classList.add('shake'); setTimeout(()=>document.body.classList.remove('shake'),450);
+      }
+      arena.querySelector('.hpfill').style.width=spielerHP+'%';
+      arena.querySelector('.hpfill.boss').style.width=bossHP+'%';
+      arena.querySelectorAll('.hptxt')[0].textContent=spielerHP+' HP';
+      arena.querySelectorAll('.hptxt')[1].textContent=bossHP+' HP';
+      document.getElementById('berkl').classList.add('zeig');
+      document.getElementById('bNext').style.display='inline-block';
+    });
+    opts.appendChild(b);
+  });
+  document.getElementById('bNext').addEventListener('click',()=>{delete arena.dataset.locked;qi++;rendBoss();});
+}
+function siegScreen(gewonnen){
+  if(gewonnen){
+    konfettiRegen(120); sLevel();
+    erfolg('boss','👑','Klausur-Schlächter:in','DIE KLAUSUR wurde besiegt!');
+    if(treffer===fragen.length)erfolg('perfekt','💯','FLAWLESS','Alle 10 Fragen ohne Fehler!');
+    arena.innerHTML=`<div class="b-ende sieg"><div class="riesig">🏆 SIEG!</div>
+      <p style="margin:14px 0;color:#ddd">DIE KLAUSUR liegt am Boden. ${treffer}/${fragen.length} Treffer · Max-Combo: x${maxCombo}.<br>Wenn du das morgen genauso abrufst, ist die echte Klausur ein Warnstreik gegen einen Vollstreik.</p>
+      <button class="primaer" id="nochmal">⚔️ Rematch</button></div>`;
+  } else {
+    arena.innerHTML=`<div class="b-ende niederlage"><div class="riesig">💀 AUSGESPERRT</div>
+      <p style="margin:14px 0;color:#ddd">DIE KLAUSUR hat dich erwischt (${treffer}/${fragen.length} Treffer).<br>Geh zurück zu den Lernkarten, hol dir XP – und dann Rache. Friedenspflicht gilt hier nicht.</p>
+      <button class="primaer" id="nochmal">✊ REVANCHE</button></div>`;
+  }
+  document.getElementById('nochmal').addEventListener('click',()=>{
+    bossHP=100;spielerHP=100;qi=0;combo=0;treffer=0;delete arena.dataset.locked;rendBoss();
+  });
+}
+rendBoss();
+xpRender();
+</script>
+</body>
+</html>
